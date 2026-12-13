@@ -108,7 +108,6 @@ jobs:
           mkdir -p ~/.ssh
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H ${{ secrets.SERVER_HOST }} >> ~/.ssh/known_hosts
 
       - name: Run Ansible playbook
         env:
@@ -121,6 +120,6 @@ jobs:
           DB_USER: ${{ vars.DB_USER }}
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
         run: |
-          ansible-playbook -i "${{ vars.SERVER_HOST }}," deploy/deploy.yml \
+          ansible-playbook -i "${{ vars.SERVER_HOSTS }}," deploy/deploy.yml \
             -u deploy \
             --private-key ~/.ssh/id_ed25519
