@@ -1,0 +1,52 @@
+- name: Загрузка TodoApp
+  hosts: all
+  become: false
+  vars:
+    app_dir: "/home/{{ ansible_user }}/todo-app"
+
+  tasks:
+    - name: Создание папки приложения
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Авторизация в docker hub
+      community.docker.docker_login:
+        registry_url: "{{ registry_url }}"
+        username: "{{ registry_user }}"
+        password: "{{ registry_token }}"
+
+    - name: Копирем docker-compose.yml
+      ansible.builtin.copy:
+        src: docker-compose.prod.yml
+        dest: "{{ app_dir }}/docker-compose.yml"
+        mode: "0644"
+
+    - name: Пуллим образ и презапусаем сервис
+      community.docker.docker_compose_v2:
+        project_src: "{{ app_dir }}"
+        pull: always
+        state: present
+        remove_orphans: true
+      environment:
+        APP_IMAGE: "{{ image_name }}:{{ image_tag }}"
+        DB_NAME: "{{ db_name }}"
+        DB_USER: "{{ db_user }}"
+        DB_PASSWORD: "{{ db_password }}"
+      no_log: true
+
+    - name: Смок тест
+      ansible.builtin.uri:
+        url: "http://localhost:8080/actuator/health"
+        status_code: 200
+      register: health_check
+      until: health_check.status == 200
+      retries: 15
+      delay: 3
+
+    - name: Удаляем старые образы
+      community.docker.docker_prune:
+        images: true
+        images_filters:
+          dangling: false
