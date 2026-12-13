@@ -3,6 +3,14 @@
   become: false
   vars:
     app_dir: "/home/{{ ansible_user }}/todo-app"
+    registry_url: "{{ lookup('env', 'REGISTRY_URL') }}"
+    registry_user: "{{ lookup('env', 'REGISTRY_USER') }}"
+    registry_token: "{{ lookup('env', 'REGISTRY_PASSWORD') }}"
+    image_name: "{{ lookup('env', 'APP_IMAGE_NAME') | lower }}"
+    image_tag: "{{ lookup('env', 'APP_IMAGE_TAG') }}"
+    db_name: "{{ lookup('env', 'DB_NAME') }}"
+    db_user: "{{ lookup('env', 'DB_USER') }}"
+    db_password: "{{ lookup('env', 'DB_PASSWORD') }}"
 
   tasks:
     - name: Создание папки приложения
