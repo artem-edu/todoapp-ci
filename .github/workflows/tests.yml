@@ -21,6 +21,18 @@ jobs:
       - name: Run Unit tests
         run: mvn test -Dtest="*UnitTest" -DfailIfNoTests=false
 
+      - name: Archive Maven repository
+        run: tar -czf "$RUNNER_TEMP/maven-repository.tar.gz" -C "$HOME/.m2" repository
+
+      - name: Upload Maven repository
+        uses: actions/upload-artifact@v4
+        with:
+          name: maven-repository
+          path: ${{ runner.temp }}/maven-repository.tar.gz
+          retention-days: 1
+          compression-level: 0
+          overwrite: true
+
   e2e-tests:
     name: E2E Tests
     runs-on: ubuntu-latest

@@ -14,6 +14,17 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Download Maven repository
+        uses: actions/download-artifact@v4
+        with:
+          name: maven-repository
+          path: ${{ runner.temp }}
+
+      - name: Restore Maven repository
+        run: |
+          mkdir -p "$HOME/.m2"
+          tar -xzf "$RUNNER_TEMP/maven-repository.tar.gz" -C "$HOME/.m2"
+
       # Шаг 1: Сканирование зависимостей в исходном коде
       - name: Run Trivy Vulnerability Scanner (FS Mode)
         uses: aquasecurity/trivy-action@master
