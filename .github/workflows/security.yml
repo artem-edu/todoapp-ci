@@ -51,3 +51,26 @@ jobs:
           severity: 'HIGH,CRITICAL'
           exit-code: '1'
           ignore-unfixed: true
+  sast-analysis:
+    name: SAST Static Code Analysis
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write # Нужно для выгрузки результатов в GitHub Security Tab (опционально)
+      contents: read
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v4
+
+      - name: Run Semgrep Security Scan
+        uses: returntocorp/semgrep-action@v1
+        with:
+          config: p/ci
+          # Флаг --error завершает пайплайн с ошибкой при нахождении уязвимостей уровня ERROR
+          generateSarif: "true"
+
+      # Опционально: загрузка результатов в вкладку Security репозитория GitHub
+      - name: Upload SARIF file
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: semgrep.sarif
