@@ -10,10 +10,11 @@ COPY src ./src
 RUN mvn clean package -DskipTests
 
 # Этап запуска
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:21-jre-alpine AS runtime
 WORKDIR /app
 
-RUN addgroup -S appgroup -g 10001 && \
+RUN apk upgrade --no-cache && \
+    addgroup -S appgroup -g 10001 && \
     adduser -S appuser -u 10001 -G appgroup
 
 COPY --from=build --chown=appuser:appgroup /build/target/*.jar app.jar

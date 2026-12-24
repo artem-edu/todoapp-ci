@@ -39,7 +39,7 @@ jobs:
       # Шаг 2: Сборка Docker-образа для последующей проверки
       - name: Build Local Docker Image
         run: |
-          docker build -t ${{ env.IMAGE_NAME }}:${{ github.sha }} .
+          docker build --pull -t ${{ env.IMAGE_NAME }}:${{ github.sha }} .
 
       # Шаг 3: Сканирование собранного Docker-образа на уязвимости ОС и пакетов
       - name: Run Trivy Vulnerability Scanner (Image Mode)
