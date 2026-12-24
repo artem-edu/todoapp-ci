@@ -16,21 +16,25 @@ jobs:
   tests:
     uses: ./.github/workflows/tests.yml
   docker:
-    needs: [tests, security]
+    needs: [tests, security, sca]
     permissions:
       contents: read
       packages: write
     if: startsWith(github.ref, 'refs/tags/')
     uses: ./.github/workflows/docker.yml
   security:
-    # поставил зависимость от тестов, что бы закэшировать зависимости,
-    # так как Trivy при обращении к Maven Central часто падает 429 ошибкой
-    needs: tests
     permissions:
       contents: read
       actions: read
       security-events: write
     uses: ./.github/workflows/security.yml
+  sca:
+    # Maven-артефакт создаётся в tests и нужен Trivy.
+    needs: tests
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/sca.yml
   deploy:
     needs: [docker]
     secrets:
