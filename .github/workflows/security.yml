@@ -57,6 +57,7 @@ jobs:
     permissions:
       security-events: write # Нужно для выгрузки результатов в GitHub Security Tab (опционально)
       contents: read
+      actions: read
     steps:
       - name: Checkout repository code
         uses: actions/checkout@v4

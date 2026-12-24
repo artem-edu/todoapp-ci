@@ -26,6 +26,10 @@ jobs:
     # поставил зависимость от тестов, что бы закэшировать зависимости,
     # так как Trivy при обращении к Maven Central часто падает 429 ошибкой
     needs: tests
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
     uses: ./.github/workflows/security.yml
   deploy:
     needs: [docker]
