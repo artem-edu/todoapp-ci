@@ -63,15 +63,14 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run Semgrep Security Scan
-        uses: returntocorp/semgrep-action@v1
+        uses: docker://semgrep/semgrep
         with:
-          config: p/ci
-          # Флаг --error завершает пайплайн с ошибкой при нахождении уязвимостей уровня ERROR
-          generateSarif: "true"
+          entrypoint: semgrep
+          args: scan --config p/ci --severity ERROR --error --sarif --output semgrep.sarif
 
       # Опционально: загрузка результатов в вкладку Security репозитория GitHub
       - name: Upload SARIF file
-        uses: github/codeql-action/upload-sarif@v3
-        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        if: ${{ !cancelled() && hashFiles('semgrep.sarif') != '' }}
         with:
           sarif_file: semgrep.sarif
