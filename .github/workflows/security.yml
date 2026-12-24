@@ -1,0 +1,42 @@
+name: Security
+
+on:
+  workflow_call:
+
+env:
+  IMAGE_NAME: ${{ github.repository }}
+jobs:
+  sca-scan:
+    name: Software Composition Analysis (SCA)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Шаг 1: Сканирование зависимостей в исходном коде
+      - name: Run Trivy Vulnerability Scanner (FS Mode)
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'table'
+          severity: 'HIGH,CRITICAL'
+          exit-code: '1' # Упасть с ошибкой при обнаружении HIGH или CRITICAL
+          ignore-unfixed: true
+
+      # Шаг 2: Сборка Docker-образа для последующей проверки
+      - name: Build Local Docker Image
+        run: |
+          docker build -t ${{ env.IMAGE_NAME }}:${{ github.sha }} .
+
+      # Шаг 3: Сканирование собранного Docker-образа на уязвимости ОС и пакетов
+      - name: Run Trivy Vulnerability Scanner (Image Mode)
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'image'
+          image-ref: ${{ env.IMAGE_NAME }}:${{ github.sha }}
+          format: 'table'
+          severity: 'HIGH,CRITICAL'
+          exit-code: '1'
+          ignore-unfixed: true
