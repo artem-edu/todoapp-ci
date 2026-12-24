@@ -2,6 +2,11 @@ name: Deploy
 
 on:
   workflow_call:
+    secrets:
+      SSH_PRIVATE_KEY:
+        required: true
+      DB_PASSWORD:
+        required: true
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
