@@ -37,5 +37,5 @@ jobs:
           DB_USER: ${{ vars.DB_USER }}
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
         run: |
-          ansible-playbook -i "${{ vars.SERVER_HOSTS }}," deploy/deploy.yml \
+          ansible-playbook -i "${{ vars.SERVER_HOSTS }}," -u deploy deploy/deploy.yml \
             --private-key ~/.ssh/id_ed25519
